@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SALARIX | Employee Salary Calculator</title>
+
+    <meta name="description" content="SALARIX - Professional Employee Salary Calculator with salary breakdown and printable salary slips.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f1f4f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #101827;
+            color: white;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 27px;
+            letter-spacing: 2px;
+        }
+
+        header span {
+            color: #38bdf8;
+        }
+
+        header p {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h2 {
+            font-size: 26px;
+            margin-bottom: 7px;
+        }
+
+        .heading p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            margin-bottom: 22px;
+            font-size: 18px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #0284c7;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 23px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .calculate {
+            background: #0284c7;
+            color: white;
+        }
+
+        .reset {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .print {
+            background: #16a34a;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-box {
+            padding: 20px;
+            border-radius: 9px;
+            background: #f1f5f9;
+        }
+
+        .summary-box p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .summary-box h2 {
+            font-size: 22px;
+        }
+
+        .net-box {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .salary-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .salary-table td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .salary-table td:last-child {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .salary-table tr:last-child {
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                padding: 20px;
+            }
+
+            header p {
+                display: none;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            header, .heading, .input-card,
+            footer, .buttons {
+                display: none !important;
+            }
+
+            .container {
+                margin: 0;
+                max-width: 100%;
+            }
+
+            .result {
+                display: block !important;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SALAR<span>IX</span></h1>
+    <p>Employee Salary Management System</p>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h2>Salary Calculator</h2>
+        <p>Calculate employee salary and generate professional salary slips.</p>
+    </div>
+
+    <section class="card input-card">
+
+        <h3>Employee Information</h3>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Employee ID</label>
+                <input type="text" id="employeeId" placeholder="Enter Employee ID">
+            </div>
+
+            <div class="form-group">
+                <label>Employee Name</label>
+                <input type="text" id="employeeName" placeholder="Enter Employee Name">
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <select id="department">
+                    <option value="">Select Department</option>
+                    <option>IT</option>
+                    <option>HR</option>
+                    <option>Finance</option>
+                    <option>Marketing</option>
+                    <option>Sales</option>
+                    <option>Operations</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Designation</label>
+                <input type="text" id="designation" placeholder="Enter Designation">
+            </div>
+
+            <div class="form-group">
+                <label>Basic Salary (₹)</label>
+                <input type="number" id="basicSalary" placeholder="Enter Basic Salary" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>HRA (%)</label>
+                <input type="number" id="hra" value="20" min="0" max="100">
+            </div>
+
+            <div class="form-group">
+                <label>Other Allowances (₹)</label>
+                <input type="number" id="allowance" value="0" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>Deductions (₹)</label>
+                <input type="number" id="deduction" value="0" min="0">
+            </div>
+
+        </div>
+
+        <div class="buttons">
+            <button class="calculate" onclick="calculateSalary()">
+                Calculate Salary
+            </button>
+
+            <button class="reset" onclick="resetCalculator()">
+                Reset
+            </button>
+        </div>
+
+    </section>
+
+    <section class="card result" id="result">
+
+        <h3>Salary Summary</h3>
+
+        <div class="summary-grid">
+
+            <div class="summary-box">
+                <p>Basic Salary</p>
+                <h2 id="resultBasic">₹0</h2>
+            </div>
+
+            <div class="summary-box">
+                <p>Gross Salary</p>
+                <h2 id="grossSalary">₹0</h2>
+            </div>
+
+            <div class="summary-box net-box">
+                <p>Net Salary</p>
+                <h2 id="netSalary">₹0</h2>
+            </div>
+
+        </div>
+
+        <h3>Employee Salary Slip</h3>
+
+        <div class="form-grid" style="margin-bottom:20px;">
+            <p><strong>Employee ID:</strong> <span id="slipId"></span></p>
+            <p><strong>Employee Name:</strong> <span id="slipName"></span></p>
+            <p><strong>Department:</strong> <span id="slipDepartment"></span></p>
+            <p><strong>Designation:</strong> <span id="slipDesignation"></span></p>
+            <p><strong>Salary Month:</strong> <span id="slipMonth"></span></p>
+        </div>
+
+        <table class="salary-table">
+
+            <tr>
+                <td>Basic Salary</td>
+                <td id="tableBasic">₹0</td>
+            </tr>
+
+            <tr>
+                <td>House Rent Allowance (HRA)</td>
+                <td id="tableHra">₹0</td>
+            </tr>
+
+            <tr>
+                <td>Other Allowances</td>
+                <td id="tableAllowance">₹0</td>
+            </tr>
+
+            <tr>
+                <td>Gross Salary</td>
+                <td id="tableGross">₹0</td>
+            </tr>
+
+            <tr>
+                <td>Total Deductions</td>
+                <td id="tableDeduction">₹0</td>
+            </tr>
+
+            <tr>
+                <td>Net Salary</td>
+                <td id="tableNet">₹0</td>
+            </tr>
+
+        </table>
+
+        <div class="buttons">
+            <button class="print" onclick="window.print()">
+                Print Salary Slip
+            </button>
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    © 2026 SALARIX | Employee Salary Calculator
+</footer>
+
+<script>
+
+    function calculateSalary() {
+
+        const id = document.getElementById("employeeId").value.trim();
+        const name = document.getElementById("employeeName").value.trim();
+        const department = document.getElementById("department").value;
+        const designation = document.getElementById("designation").value.trim();
+
+        const basic = Number(document.getElementById("basicSalary").value);
+        const hraPercent = Number(document.getElementById("hra").value);
+        const allowance = Number(document.getElementById("allowance").value);
+        const deduction = Number(document.getElementById("deduction").value);
+
+        if (!id || !name || !department || !designation ||
+            document.getElementById("basicSalary").value === "") {
+
+            alert("Please complete all employee details.");
+            return;
+        }
+
+        if (
+            !Number.isFinite(basic) ||
+            !Number.isFinite(hraPercent) ||
+            !Number.isFinite(allowance) ||
+            !Number.isFinite(deduction) ||
+            basic <= 0 ||
+            hraPercent < 0 || hraPercent > 100 ||
+            allowance < 0 ||
+            deduction < 0
+        ) {
+            alert("Please enter valid salary values.");
+            return;
+        }
+
+        const hraAmount = basic * hraPercent / 100;
+        const gross = basic + hraAmount + allowance;
+        const net = gross - deduction;
+
+        if (deduction > gross) {
+            alert("Deductions cannot exceed gross salary.");
+            return;
+        }
+
+        const currency = amount =>
+            "₹" + amount.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        document.getElementById("resultBasic").textContent = currency(basic);
+        document.getElementById("grossSalary").textContent = currency(gross);
+        document.getElementById("netSalary").textContent = currency(net);
+
+        document.getElementById("slipId").textContent = id;
+        document.getElementById("slipName").textContent = name;
+        document.getElementById("slipDepartment").textContent = department;
+        document.getElementById("slipDesignation").textContent = designation;
+
+        document.getElementById("slipMonth").textContent =
+            new Date().toLocaleDateString("en-IN", {
+                month: "long",
+                year: "numeric"
+            });
+
+        document.getElementById("tableBasic").textContent = currency(basic);
+        document.getElementById("tableHra").textContent = currency(hraAmount);
+        document.getElementById("tableAllowance").textContent = currency(allowance);
+        document.getElementById("tableGross").textContent = currency(gross);
+        document.getElementById("tableDeduction").textContent = currency(deduction);
+        document.getElementById("tableNet").textContent = currency(net);
+
+        document.getElementById("result").style.display = "block";
+
+        document.getElementById("result").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+
+    function resetCalculator() {
+
+        document.querySelector(".input-card").querySelectorAll("input").forEach(input => {
+            input.value = input.id === "hra" ? 20 :
+                          input.id === "allowance" || input.id === "deduction" ? 0 : "";
+        });
+
+        document.getElementById("department").value = "";
+        document.getElementById("result").style.display = "none";
+
+    }
+
+</script>
+
+</body>
+  </html>
